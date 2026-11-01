@@ -10,7 +10,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Fiş görselini OCR ile okuyup SQLite'a kaydeder."
     )
-    parser.add_argument("image", type=Path, help="İşlenecek fiş/fatura görseli")
+    parser.add_argument(
+        "image",
+        type=Path,
+        nargs="?",
+        help="İşlenecek fiş/fatura görseli",
+    )
     parser.add_argument(
         "--database",
         type=Path,
@@ -27,16 +32,23 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_parser().parse_args()
-    if not Path(TESSERACT_COMMAND).exists() and TESSERACT_COMMAND == "tesseract":
-        print(
-            "Tesseract bulunamadı. Tesseract'ı kurun veya "
-            "src/config/settings.py içindeki yolu güncelleyin."
-        )
-        return 1
-
     connection = get_connection(args.database)
     try:
         initialize_database(connection)
+        if args.image is None:
+            print("Uygulama hazır. SQLite veritabanı oluşturuldu.")
+            print(f"Veritabanı: {args.database}")
+            print("Bir fiş işlemek için şu komutu kullanın:")
+            print('python run.py "uploads\\ornek-fis.jpg"')
+            return 0
+
+        if not Path(TESSERACT_COMMAND).exists() and TESSERACT_COMMAND == "tesseract":
+            print(
+                "Tesseract bulunamadı. Tesseract'ı kurun veya "
+                "src/config/settings.py içindeki yolu güncelleyin."
+            )
+            return 1
+
         expense = process_receipt(args.image, connection, language=args.language)
     finally:
         connection.close()

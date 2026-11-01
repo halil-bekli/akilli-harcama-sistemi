@@ -119,6 +119,10 @@ python -m pip install -r requirements.txt
 python run.py "uploads\ornek-fis.jpg"
 ```
 
+`python run.py` komutu görsel verilmeden de çalışır; veritabanını oluşturur ve
+sonraki kullanım için komut örneğini gösterir. OCR ile kayıt oluşturmak için
+son komutta kendi fiş görselinizin yolunu kullanın.
+
 Komut; görseli OCR ile okur, tarih/tutar/kategori alanlarını çıkarır ve
 `data/expenses.sqlite` dosyasına kaydeder. Tesseract OCR ve `tur` dil verisi
 kurulu olmalıdır. Kurulum yolu standart Windows yolu değilse
