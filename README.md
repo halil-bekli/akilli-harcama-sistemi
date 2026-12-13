@@ -127,3 +127,17 @@ Komut; görseli OCR ile okur, tarih/tutar/kategori alanlarını çıkarır ve
 `data/expenses.sqlite` dosyasına kaydeder. Tesseract OCR ve `tur` dil verisi
 kurulu olmalıdır. Kurulum yolu standart Windows yolu değilse
 `src/config/settings.py` içindeki `TESSERACT_COMMAND` değeri güncellenebilir.
+
+## Sprint 3 - Streamlit arayüzü
+
+Arayüzü proje klasöründeyken başlatın:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+Tarayıcıda açılan sayfadan yalnızca fiş/fatura görseli yüklenir; tarih, tutar
+ve kategori elle girilmez. **Fişi oku ve kaydet** düğmesi OCR işlemini başlatır.
+Başarılı OCR sonucu SQLite'a kaydedilir ve sayfada görüntülenir. Kayıtlar
+özet metrikler, kategori/ay grafikleri ve fiş listesi halinde gösterilir.
