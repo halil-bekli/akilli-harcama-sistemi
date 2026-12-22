@@ -141,3 +141,97 @@ Tarayıcıda açılan sayfadan yalnızca fiş/fatura görseli yüklenir; tarih, 
 ve kategori elle girilmez. **Fişi oku ve kaydet** düğmesi OCR işlemini başlatır.
 Başarılı OCR sonucu SQLite'a kaydedilir ve sayfada görüntülenir. Kayıtlar
 özet metrikler, kategori/ay grafikleri ve fiş listesi halinde gösterilir.
+
+## Sprint 4 - Test, kabul ve teslim
+
+### Temiz Windows kurulumu
+
+1. Python 3.12 ve Tesseract OCR kurun. Windows'ta `winget` ile:
+
+   ```powershell
+   winget install --id Python.Python.3.12 --exact
+   winget install --id tesseract-ocr.tesseract --exact
+   ```
+
+   Türkçe fişler için Tesseract `tur` dil verisi gerekir; İngilizce dil paketi
+   (`eng`) de kullanılabilir. Kurulumda `tur` bulunmuyorsa Tesseract'ın Türkçe
+   dil verisini yükleyin.
+2. Depoyu klonlayıp proje klasörüne geçin:
+
+   ```powershell
+   git clone https://github.com/halil-bekli/akilli-harcama-sistemi.git
+   cd akilli-harcama-sistemi
+   ```
+
+3. Sanal ortamı ve Python bağımlılıklarını kurun:
+
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install -r requirements.txt
+   ```
+
+4. Uygulamayı başlatın:
+
+   ```powershell
+   python -m streamlit run app.py
+   ```
+
+   Tarayıcıda Streamlit'in gösterdiği yerel adresi açın (varsayılan:
+   `http://localhost:8501`).
+
+Kurulum sonrasında Tesseract `PATH` içinde değilse
+`src/config/settings.py` içindeki `TESSERACT_COMMAND` değerini kurulum
+yolunuza göre ayarlayın.
+
+### Otomatik testler
+
+```powershell
+python -m pytest -q
+```
+
+Testler tarih/tutar ayrıştırmayı, eksik veya hatalı fiş metnini, OCR görsel
+hatalarını, servis-veritabanı akışını ve Streamlit yükleme/sonuç ekranını
+kontrol eder. Aynı testler GitHub Actions üzerinde `main` dalına push ve pull
+request açıldığında da çalışır.
+
+### Kaynak dağıtım paketi
+
+Proje kök klasöründe şu komut temiz bir kaynak ZIP'i oluşturur:
+
+```powershell
+python scripts/build_release.py 1.0.0
+```
+
+Paket `dist/akilli-harcama-sistemi-v1.0.0.zip` konumuna yazılır; sanal ortam,
+yerel veritabanı ve yüklenmiş fiş görselleri pakete dahil edilmez. Paketi
+GitHub'da **Releases > Draft a new release** ekranından ekleyebilirsiniz:
+
+1. Tag olarak `v1.0.0` yazıp `main` dalından oluşturun.
+2. Başlık olarak `v1.0.0 - İlk kullanılabilir sürüm` girin.
+3. Otomatik oluşturulan kaynak kod arşivlerine ek olarak yukarıdaki ZIP'i
+   release varlığı olarak yükleyin.
+4. `Publish release` ile yayımlayın.
+
+ZIP'i açan kullanıcı, `README.md` içindeki temiz Windows kurulumu adımlarını
+izleyerek uygulamayı çalıştırabilir.
+
+### Kullanıcı kabul kontrol listesi
+
+- [ ] Uygulama tarayıcıda açılır ve manuel tarih/tutar/kategori formu göstermez.
+- [ ] JPG/PNG fiş yüklenebilir; yükleme önizlemesi görünür.
+- [ ] **Fişi oku ve kaydet** OCR'ı çalıştırır ve çıkarılan alanları gösterir.
+- [ ] Tarih, toplam tutar ve kategori SQLite'a kaydedilir.
+- [ ] Başarısız OCR veya geçersiz görsel kullanıcıya hata mesajı verir.
+- [ ] Kayıtlar özet metriklerde, kategori/ay grafiklerinde ve tabloda görünür.
+- [ ] `python -m pytest -q` başarılı tamamlanır.
+
+### Bilinen sınırlamalar
+
+- OCR doğruluğu fiş görselinin netliğine, yönüne ve baskı kalitesine bağlıdır.
+- Kategori, OCR metnindeki anahtar kelimelerle tahmin edilir; eşleşme yoksa
+  `Diğer` atanır.
+- Alanlar otomatik çıkarılır; belirsiz veya okunamayan bir fiş için uygulama
+  hata verir. Henüz OCR sonucunu elle düzeltme işlevi yoktur.
+- Veritabanı yerel `data/expenses.sqlite` dosyasında saklanır; yedekleme
+ kullanıcı sorumluluğundadır.

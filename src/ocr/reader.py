@@ -16,9 +16,9 @@ def read_text(image_path: str | Path, language: str = "tur+eng") -> str:
         raise OCRReaderError(f"Fiş görseli bulunamadı: {path}")
 
     try:
-        image = Image.open(path)
-        pytesseract.pytesseract.tesseract_cmd = TESSERACT_COMMAND
-        text = pytesseract.image_to_string(image, lang=language)
+        with Image.open(path) as image:
+            pytesseract.pytesseract.tesseract_cmd = TESSERACT_COMMAND
+            text = pytesseract.image_to_string(image, lang=language)
     except (OSError, pytesseract.TesseractError) as error:
         raise OCRReaderError(f"OCR işlemi başarısız oldu: {error}") from error
 
